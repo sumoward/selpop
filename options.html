@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SelPop — Options</title>
+    <link rel="stylesheet" href="./src/options/options.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <div>
+            <h1>SelPop</h1>
+            <p class="subtitle">User-scriptable selection action bar</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="save-toast" class="toast" aria-live="polite"></span>
+          <label class="toggle-inline">
+            <input type="checkbox" id="opt-global-enabled" />
+            <span>Extension Enabled</span>
+          </label>
+        </div>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="actions">Actions</button>
+        <button type="button" class="tab" data-tab="sites">Site Rules</button>
+        <button type="button" class="tab" data-tab="llm">BYOK LLM</button>
+        <button type="button" class="tab" data-tab="general">General</button>
+        <button type="button" class="tab" data-tab="io">Import / Export</button>
+      </nav>
+
+      <!-- ACTIONS TAB -->
+      <section class="panel active" id="tab-actions">
+        <div class="panel-header">
+          <div>
+            <h2>Selection Actions</h2>
+            <p class="hint">
+              Smart actions appear only when your selection matches. Reorder, toggle, or create custom URL, Transform Pipeline, or LLM actions.
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-new-action">
+            + Add Custom Action
+          </button>
+        </div>
+
+        <div class="sandbox card">
+          <div class="sandbox-header">
+            <strong>Live Action Tester</strong>
+            <div class="chip-row">
+              <button type="button" class="chip" data-sample="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFsaWNlIiwiaWF0IjoxNzAwMDAwMDAwfQ.sig">JWT</button>
+              <button type="button" class="chip" data-sample="SGVsbG8gU2VsUG9wIQ==">Base64</button>
+              <button type="button" class="chip" data-sample="https%3A%2F%2Fexample.com%2Fsearch%3Fq%3Dselpop">URL Encoded</button>
+              <button type="button" class="chip" data-sample="1700000000">Unix TS</button>
+              <button type="button" class="chip" data-sample="3:30 PM EST">Timezone</button>
+              <button type="button" class="chip" data-sample="72 °F">Unit</button>
+              <button type="button" class="chip" data-sample='{"service":"api","ok":true}'>JSON</button>
+              <button type="button" class="chip" data-sample="PROJ-421">Ticket</button>
+            </div>
+          </div>
+          <input
+            type="text"
+            id="sandbox-input"
+            class="input"
+            placeholder="Type or paste sample selected text to test matching actions..."
+          />
+          <div id="sandbox-matches" class="sandbox-matches"></div>
+          <pre id="sandbox-output" class="sandbox-output hidden"></pre>
+        </div>
+
+        <div id="actions-list" class="actions-list"></div>
+      </section>
+
+      <!-- SITE RULES TAB -->
+      <section class="panel" id="tab-sites">
+        <h2>Site Allowlist / Blocklist</h2>
+        <p class="hint">
+          Control which domains display the selection bar. Supports exact hostnames (<code>docs.google.com</code>) and wildcards (<code>*.figma.com</code>).
+        </p>
+
+        <div class="card form-grid">
+          <label class="field">
+            <span>Rule Mode</span>
+            <select id="site-mode" class="input">
+              <option value="blocklist">Blocklist — Run everywhere except listed domains</option>
+              <option value="allowlist">Allowlist — Run ONLY on listed domains</option>
+            </select>
+          </label>
+
+          <div class="field">
+            <span>Add Domain Pattern</span>
+            <div class="row">
+              <input
+                type="text"
+                id="site-domain-input"
+                class="input"
+                placeholder="e.g. docs.google.com or *.notion.so"
+              />
+              <button type="button" class="btn btn-primary" id="btn-add-domain">Add</button>
+            </div>
+          </div>
+
+          <ul id="site-domain-list" class="domain-list"></ul>
+        </div>
+      </section>
+
+      <!-- LLM TAB -->
+      <section class="panel" id="tab-llm">
+        <h2>BYOK LLM Configuration</h2>
+        <p class="hint">
+          Bring your own OpenAI, Anthropic, Ollama, or OpenAI-compatible endpoint. Requests run in the background service worker and your API key stays in local extension storage.
+        </p>
+
+        <div class="card form-grid">
+          <label class="toggle-inline">
+            <input type="checkbox" id="llm-enabled" />
+            <span>Enable LLM actions in the selection bar</span>
+          </label>
+
+          <div class="two-col">
+            <label class="field">
+              <span>Provider</span>
+              <select id="llm-provider" class="input">
+                <option value="openai">OpenAI</option>
+                <option value="anthropic">Anthropic</option>
+                <option value="ollama">Ollama (Local)</option>
+                <option value="custom">Custom OpenAI-compatible</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Model</span>
+              <input type="text" id="llm-model" class="input" placeholder="gpt-4o-mini" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Endpoint URL</span>
+            <input
+              type="url"
+              id="llm-endpoint"
+              class="input"
+              placeholder="https://api.openai.com/v1/chat/completions"
+            />
+          </label>
+
+          <label class="field">
+            <span>API Key (leave blank for local Ollama)</span>
+            <input type="password" id="llm-apikey" class="input" placeholder="sk-..." autocomplete="off" />
+          </label>
+
+          <div class="two-col">
+            <label class="field">
+              <span>Temperature</span>
+              <input type="number" id="llm-temp" class="input" min="0" max="2" step="0.1" />
+            </label>
+            <label class="field">
+              <span>Max Tokens</span>
+              <input type="number" id="llm-max-tokens" class="input" min="32" max="4096" step="16" />
+            </label>
+          </div>
+
+          <div>
+            <button type="button" class="btn btn-primary" id="btn-save-llm">Save LLM Settings</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- GENERAL TAB -->
+      <section class="panel" id="tab-general">
+        <h2>General &amp; Appearance</h2>
+
+        <div class="card form-grid">
+          <div class="two-col">
+            <label class="field">
+              <span>Bar Theme</span>
+              <select id="gen-theme" class="input">
+                <option value="auto">Auto (match system)</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Minimum Selection Length</span>
+              <input type="number" id="gen-min-len" class="input" min="1" max="50" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Ticket Base URL (for Jira / Linear)</span>
+            <input
+              type="url"
+              id="gen-ticket-url"
+              class="input"
+              placeholder="https://your-org.atlassian.net/browse"
+            />
+          </label>
+
+          <label class="field">
+            <span>Ticket ID Regex</span>
+            <input
+              type="text"
+              id="gen-ticket-regex"
+              class="input mono"
+              placeholder="^[A-Z][A-Z0-9]{1,9}-\d{1,6}$"
+            />
+          </label>
+
+          <label class="field">
+            <span>Target Timezones (one IANA timezone per line)</span>
+            <textarea id="gen-timezones" class="input mono" rows="6"></textarea>
+          </label>
+
+          <div>
+            <button type="button" class="btn btn-primary" id="btn-save-general">Save General Settings</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- IMPORT/EXPORT TAB -->
+      <section class="panel" id="tab-io">
+        <h2>Import / Export Configuration</h2>
+        <p class="hint">
+          Share or back up your actions and settings as JSON or YAML. API keys are stripped from exports by default.
+        </p>
+
+        <div class="card form-grid">
+          <div class="row">
+            <select id="io-format" class="input" style="max-width: 140px">
+              <option value="yaml">YAML</option>
+              <option value="json">JSON</option>
+            </select>
+            <select id="io-scope" class="input" style="max-width: 200px">
+              <option value="full">Full Settings</option>
+              <option value="actions">Actions Only</option>
+            </select>
+            <button type="button" class="btn btn-secondary" id="btn-refresh-export">Refresh</button>
+            <button type="button" class="btn btn-secondary" id="btn-copy-export">Copy</button>
+            <button type="button" class="btn btn-secondary" id="btn-download-export">Download</button>
+          </div>
+
+          <textarea id="io-textarea" class="input mono" rows="16"></textarea>
+
+          <div class="row space-between">
+            <div class="row">
+              <button type="button" class="btn btn-primary" id="btn-import-config">
+                Import from Editor
+              </button>
+              <label class="btn btn-secondary file-label">
+                Load File
+                <input type="file" id="io-file" accept=".json,.yaml,.yml" hidden />
+              </label>
+            </div>
+            <button type="button" class="btn btn-danger" id="btn-reset-defaults">
+              Reset to Defaults
+            </button>
+          </div>
+          <div id="io-status" class="hint"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ACTION EDITOR MODAL -->
+    <dialog id="action-modal" class="modal">
+      <form id="action-form" class="modal-body">
+        <div class="modal-header">
+          <h3 id="modal-title">New Custom Action</h3>
+          <button type="button" class="icon-btn" id="modal-close">✕</button>
+        </div>
+
+        <input type="hidden" id="act-id" />
+
+        <div class="two-col">
+          <label class="field">
+            <span>Name</span>
+            <input type="text" id="act-name" class="input" required placeholder="Open in GitHub Search" />
+          </label>
+          <label class="field">
+            <span>Bar Label (short)</span>
+            <input type="text" id="act-short" class="input" placeholder="GitHub" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Description</span>
+          <input type="text" id="act-desc" class="input" placeholder="Optional tooltip description" />
+        </label>
+
+        <div class="two-col">
+          <label class="field">
+            <span>When to show (Matcher)</span>
+            <select id="act-matcher-type" class="input">
+              <option value="always">Always (any selection)</option>
+              <option value="regex">Regex pattern</option>
+              <option value="detector">Built-in detector</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Action Type</span>
+            <select id="act-kind-type" class="input">
+              <option value="url">Open URL Template</option>
+              <option value="transform">Transform Pipeline (CSP-safe)</option>
+              <option value="llm">LLM Prompt Template</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Matcher subfields -->
+        <div id="matcher-always-fields" class="two-col">
+          <label class="field">
+            <span>Min Length</span>
+            <input type="number" id="act-min-len" class="input" value="2" min="1" />
+          </label>
+          <label class="field">
+            <span>Max Length (optional)</span>
+            <input type="number" id="act-max-len" class="input" placeholder="No limit" min="1" />
+          </label>
+        </div>
+
+        <div id="matcher-regex-fields" class="two-col hidden">
+          <label class="field">
+            <span>Regex Pattern</span>
+            <input type="text" id="act-regex-pattern" class="input mono" placeholder="^([A-Z]+)-(\d+)$" />
+          </label>
+          <label class="field">
+            <span>Regex Flags</span>
+            <input type="text" id="act-regex-flags" class="input mono" placeholder="i" />
+          </label>
+        </div>
+
+        <div id="matcher-detector-fields" class="hidden">
+          <label class="field">
+            <span>Built-in Detector</span>
+            <select id="act-detector" class="input">
+              <option value="jwt">JWT</option>
+              <option value="base64">Base64</option>
+              <option value="url_encoded">URL Encoded</option>
+              <option value="unix_timestamp">Unix Timestamp</option>
+              <option value="timezone">Timezone</option>
+              <option value="unit">Unit Value</option>
+              <option value="json">JSON</option>
+              <option value="ticket">Ticket ID</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Action subfields -->
+        <div id="kind-url-fields">
+          <label class="field">
+            <span>URL Template (supports <code>{{encoded}}</code>, <code>{{text}}</code>, <code>{{$1}}</code>, <code>{{ticketBaseUrl}}</code>)</span>
+            <input
+              type="text"
+              id="act-url-template"
+              class="input mono"
+              placeholder="https://github.com/search?q={{encoded}}"
+            />
+          </label>
+        </div>
+
+        <div id="kind-transform-fields" class="hidden">
+          <label class="field">
+            <span>Transform Steps (JSON array of CSP-safe operations)</span>
+            <textarea
+              id="act-transform-steps"
+              class="input mono"
+              rows="6"
+              placeholder='[{"op":"trim"},{"op":"slugify"}]'
+            ></textarea>
+          </label>
+          <p class="hint">
+            Supported ops: <code>trim</code>, <code>lowercase</code>, <code>uppercase</code>, <code>titlecase</code>, <code>slugify</code>, <code>base64_encode</code>, <code>base64_decode</code>, <code>url_encode</code>, <code>url_decode</code>, <code>json_pretty</code>, <code>json_minify</code>, <code>json_extract</code>, <code>regex_replace</code>, <code>regex_extract</code>, <code>split_join</code>, <code>prefix_suffix</code>, <code>template</code>.
+          </p>
+        </div>
+
+        <div id="kind-llm-fields" class="hidden">
+          <label class="field">
+            <span>Prompt Template (supports <code>{{text}}</code>)</span>
+            <textarea
+              id="act-llm-prompt"
+              class="input"
+              rows="4"
+              placeholder="Explain this code snippet concisely:\n\n{{text}}"
+            ></textarea>
+          </label>
+          <label class="field">
+            <span>System Prompt (optional)</span>
+            <input type="text" id="act-llm-system" class="input" placeholder="You are a concise assistant." />
+          </label>
+        </div>
+
+        <div id="modal-error" class="error-text"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Action</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="./src/options/main.ts"></script>
+  </body>
+</html>

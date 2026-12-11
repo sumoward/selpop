@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SelPop</title>
+    <link rel="stylesheet" href="./src/popup/popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="popup-header">
+        <div class="brand">
+          <span class="dot"></span>
+          <strong>SelPop</strong>
+        </div>
+        <label class="switch" title="Enable or disable SelPop globally">
+          <input type="checkbox" id="global-enabled" />
+          <span class="slider"></span>
+        </label>
+      </header>
+
+      <section class="site-card" id="site-card">
+        <div class="site-label">Current site</div>
+        <div class="site-host" id="current-host">—</div>
+        <div class="site-status" id="site-status"></div>
+        <button type="button" class="btn btn-secondary" id="toggle-site-btn">
+          Mute on this site
+        </button>
+      </section>
+
+      <footer class="popup-footer">
+        <button type="button" class="btn btn-primary" id="open-options-btn">
+          Open Options &amp; Actions
+        </button>
+      </footer>
+    </main>
+    <script type="module" src="./src/popup/main.ts"></script>
+  </body>
+</html>
