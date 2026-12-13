@@ -1,6 +1,13 @@
 # SelPop — User-Scriptable Selection Action Bar
 
+[![CI](https://github.com/sumoward/selpop/actions/workflows/ci.yml/badge.svg)](https://github.com/sumoward/selpop/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4.svg)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/sumoward)
+
 A lightweight Manifest V3 Chrome extension inspired by [Omapop](https://omarchyarchive.com/plugins/). Highlight text on any webpage to get a fast, isolated Shadow DOM action bar with smart pattern-matched decoders, converters, ticket openers, CSP-safe transform pipelines, and optional BYOK LLM prompts.
+
+![SelPop Options](store/assets/02-options.png)
 
 ## Features
 
@@ -35,3 +42,11 @@ npm run build
 3. Enable **Developer mode** (top right).
 4. Click **Load unpacked** and select the `dist/` directory.
 5. Highlight text on any `http://` or `https://` page (e.g. a JWT, `72 °F`, `1700000000`, or `PROJ-123`) to use the bar, or click the SelPop toolbar icon to mute sites and open Options.
+
+## Chrome Web Store Packaging
+
+```bash
+npm run package:store
+```
+
+Outputs a validated Chrome Web Store ZIP under `release/`. Store listing copy, privacy answers, and 1280×800 screenshots live in [`store/`](store/). See [`PRIVACY.md`](PRIVACY.md) and [`LICENSE`](LICENSE).
