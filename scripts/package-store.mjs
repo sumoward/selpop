@@ -20,6 +20,9 @@ if (!versionParts || versionParts.every((n) => n === 0) || versionParts.some((n)
 if (manifest.manifest_version !== 3) {
   throw new Error(`Expected manifest_version 3, got ${manifest.manifest_version}`);
 }
+if (typeof manifest.description !== 'string' || manifest.description.length === 0 || manifest.description.length > 132) {
+  throw new Error(`Invalid Chrome Web Store description length (${manifest.description?.length ?? 0}, max 132)`);
+}
 for (const iconPath of Object.values(manifest.icons ?? {})) {
   await stat(join(dist, iconPath));
 }
