@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SelPop — Selection Action Bar",
   "version": "1.0.0",
-  "description": "Lightweight, user-scriptable selection action bar: decode JWT/Base64/URL, convert units/timestamps/timezones, open tickets, run transforms & BYOK LLM prompts.",
+  "description": "Highlight text for a Shadow DOM action bar: decode JWT/Base64/URL, convert units/timezones, open tickets & run custom transforms.",
   "permissions": ["storage", "activeTab"],
   "host_permissions": ["http://*/*", "https://*/*"],
   "icons": {
