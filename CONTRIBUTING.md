@@ -1,0 +1,35 @@
+# Contributing to SelPop
+
+Thanks for your interest in contributing. 
+
+## Getting started
+
+```bash
+npm install
+npm run typecheck
+npm test
+npm run build
+```
+
+## Making changes
+
+1. Fork the repository and create a feature branch.
+2. Make focused changes; avoid unrelated reformatting.
+3. Run the checks before opening a pull request:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+```
+
+4. Open a pull request describing what changed and how you verified it. Screenshots are welcome for UI changes.
+5. For bugs and feature requests, please use the issue templates.
+
+## Code style
+
+Match the style of the surrounding code. Keep pure logic separate from platform/UI code where the project already does so, and add or update tests for behaviour changes.
+
+## Licence
+
+By contributing, you agree that your contributions will be licensed under the [MIT Licence](LICENSE).
